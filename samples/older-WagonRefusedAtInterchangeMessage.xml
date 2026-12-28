@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made up. No real wagon, train, place or company. -->
+<WagonRefusedAtInterchangeMessage xmlns="http://www.era.europa.eu/schemes/TAFTSI/2.1">
+  <MessageHeader>
+    <MessageReference><MessageType>5013</MessageType><MessageTypeVersion>2.1</MessageTypeVersion><MessageIdentifier>WagonRefusedAtInterchangeMessage</MessageIdentifier><MessageDateTime>2026-11-17T19:00:00+01:00</MessageDateTime></MessageReference>
+    <Sender>9999</Sender><Recipient>9998</Recipient>
+  </MessageHeader>
+  <RelatedReference><RelatedType>5009</RelatedType><RelatedIdentifier>WagonInterchangeNoticeMessage</RelatedIdentifier><RelatedMessageDateTime>2026-11-17T09:00:00+01:00</RelatedMessageDateTime></RelatedReference>
+  <WagonNumberFreight>338078459967</WagonNumberFreight>
+  <RefusalAtInterchange><Location><CountryCodeISO>AT</CountryCodeISO><LocationPrimaryCode>2001</LocationPrimaryCode><PrimaryLocationName>Beispielgrenze</PrimaryLocationName></Location><RefusalTimeAtInterchange>2026-11-17T18:55:00+01:00</RefusalTimeAtInterchange></RefusalAtInterchange>
+  <CauseType>1</CauseType>
+</WagonRefusedAtInterchangeMessage>

@@ -1,0 +1,40 @@
+{
+  "name": "wagonnote",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Reads the European Union's standard rail freight messages (TAF TSI / Telematics TSI) into plain data",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "wagonnote": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "LICENSES"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "test": "node --test \"test/*.test.ts\"",
+    "format": "prettier --write src test scripts",
+    "format:check": "prettier --check src test scripts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lsangarapillai/wagonnote.git"
+  }
+}

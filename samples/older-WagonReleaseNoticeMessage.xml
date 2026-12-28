@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made up. No real wagon, train, place or company. -->
+<WagonReleaseNoticeMessage xmlns="http://www.era.europa.eu/schemes/TAFTSI/2.1">
+  <MessageHeader>
+    <MessageReference><MessageType>5014</MessageType><MessageTypeVersion>2.1</MessageTypeVersion><MessageIdentifier>WagonReleaseNoticeMessage</MessageIdentifier><MessageDateTime>2026-11-17T09:05:00+01:00</MessageDateTime></MessageReference>
+    <Sender>9999</Sender><Recipient>9998</Recipient>
+  </MessageHeader>
+  <WagonInformation><WagonNumberFreight>338078459967</WagonNumberFreight><LoadingStatus>1</LoadingStatus></WagonInformation>
+  <Customers><CustomerType>CR</CustomerType><AdministrativeContactInformation><Name>Example</Name></AdministrativeContactInformation><LeadRU>9999</LeadRU></Customers>
+  <WagonPickupAtOrigin><Location><CountryCodeISO>DE</CountryCodeISO><LocationPrimaryCode>1255</LocationPrimaryCode><PrimaryLocationName>Musterhafen</PrimaryLocationName></Location><DepartureTimeAtLocation>2026-11-17T09:00:00+01:00</DepartureTimeAtLocation></WagonPickupAtOrigin>
+</WagonReleaseNoticeMessage>

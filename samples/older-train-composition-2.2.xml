@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made up. No real wagon, train, place or company. -->
+<TrainCompositionMessage xmlns="http://www.era.europa.eu/schemes/TAFTSI/2.2">
+  <MessageHeader>
+    <MessageReference><MessageType>3003</MessageType><MessageTypeVersion>2.2</MessageTypeVersion><MessageIdentifier>list-1</MessageIdentifier><MessageDateTime>2026-11-17T11:45:00+01:00</MessageDateTime></MessageReference>
+    <Sender>9999</Sender><Recipient>9998</Recipient>
+  </MessageHeader>
+  <MessageStatus>1</MessageStatus>
+  <TransportOperationalIdentifiers><ObjectType>TR</ObjectType><Company>9999</Company><Core>-------45610</Core><Variant>00</Variant><TimetableYear>2026</TimetableYear><StartDate>2026-11-17</StartDate></TransportOperationalIdentifiers>
+  <OperationalTrainNumberIdentifier><OperationalTrainNumber>45610</OperationalTrainNumber></OperationalTrainNumberIdentifier>
+  <OperationalTrainNumber>45610</OperationalTrainNumber>
+  <TrainCompositionJourneySection>
+    <JourneySection>
+      <JourneySectionOrigin><CountryCodeISO>DE</CountryCodeISO><LocationPrimaryCode>1255</LocationPrimaryCode><PrimaryLocationName>Musterhafen</PrimaryLocationName></JourneySectionOrigin>
+      <JourneySectionDestination><CountryCodeISO>AT</CountryCodeISO><LocationPrimaryCode>2001</LocationPrimaryCode><PrimaryLocationName>Beispielgrenze</PrimaryLocationName></JourneySectionDestination>
+      <ResponsibilityActualSection><ResponsibleRU>9999</ResponsibleRU><ResponsibleIM>7777</ResponsibleIM></ResponsibilityActualSection><ResponsibilityNextSection><ResponsibleRU>8888</ResponsibleRU><ResponsibleIM>6666</ResponsibleIM></ResponsibilityNextSection>
+    </JourneySection>
+    <TrainRunningData><TrainRunningTechData><TrainType>2</TrainType><TrainWeight>1100</TrainWeight><TrainLength>129</TrainLength><NumberOfVehicles>4</NumberOfVehicles></TrainRunningTechData></TrainRunningData>
+    <LocoIdent><TractionType>21</TractionType><TractionMode>11</TractionMode></LocoIdent>
+    <LivestockOrPeopleIndicator>0</LivestockOrPeopleIndicator>
+    <WagonData><WagonNumberFreight>338078459967</WagonNumberFreight><WagonTrainPosition>1</WagonTrainPosition><WagonOperationalData><BrakeWeight>50</BrakeWeight><WagonMaxSpeed>100</WagonMaxSpeed><TotalLoadWeight>40000</TotalLoadWeight></WagonOperationalData><WagonTechData><LengthOverBuffers>2000</LengthOverBuffers><WagonNumberOfAxles>4</WagonNumberOfAxles><HandBrakeType>0</HandBrakeType><WagonWeightEmpty>26700</WagonWeightEmpty></WagonTechData></WagonData>
+    <WagonData><WagonNumberFreight>338078459975</WagonNumberFreight><WagonTrainPosition>2</WagonTrainPosition><WagonOperationalData><BrakeWeight>50</BrakeWeight><WagonMaxSpeed>100</WagonMaxSpeed><DangerousGoodsDetails><DangerousGoodsIndication><HazardIdentificationNumber>33</HazardIdentificationNumber><UN_Number>1203</UN_Number><DangerLabel>3</DangerLabel><RID_Class>3</RID_Class><PackingGroup>II</PackingGroup><DangerousGoodsWeight>40000</DangerousGoodsWeight><LimitedQuantityIndicator>false</LimitedQuantityIndicator></DangerousGoodsIndication></DangerousGoodsDetails><TotalLoadWeight>40000</TotalLoadWeight></WagonOperationalData><WagonTechData><LengthOverBuffers>2000</LengthOverBuffers><WagonNumberOfAxles>4</WagonNumberOfAxles><HandBrakeType>0</HandBrakeType><WagonWeightEmpty>26700</WagonWeightEmpty></WagonTechData></WagonData>
+    <WagonData><WagonNumberFreight>338078459983</WagonNumberFreight><WagonTrainPosition>3</WagonTrainPosition><WagonOperationalData><BrakeWeight>50</BrakeWeight><WagonMaxSpeed>100</WagonMaxSpeed><TotalLoadWeight>40000</TotalLoadWeight></WagonOperationalData><WagonTechData><LengthOverBuffers>2000</LengthOverBuffers><WagonNumberOfAxles>4</WagonNumberOfAxles><HandBrakeType>0</HandBrakeType><WagonWeightEmpty>26700</WagonWeightEmpty></WagonTechData></WagonData>
+  </TrainCompositionJourneySection>
+</TrainCompositionMessage>

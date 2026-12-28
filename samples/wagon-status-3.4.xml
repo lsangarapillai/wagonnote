@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made up. No real wagon, train, place or company. -->
+<WagonStatusMessages xmlns="http://www.era.europa.eu/schemes/TAFTSI/3.4">
+  <MessageHeader>
+    <MessageReference><MessageType>5020</MessageType><MessageTypeVersion>3.4.0</MessageTypeVersion><MessageIdentifier>old-1</MessageIdentifier><MessageDateTime>2026-11-18T12:00:00+01:00</MessageDateTime></MessageReference>
+    <Sender>9999</Sender><Recipient>9998</Recipient>
+  </MessageHeader>
+  <WagonStatusMessage>
+    <ReportingRU>9999</ReportingRU><MessageCreationDateTime>2026-11-18T12:00:00+01:00</MessageCreationDateTime><WagonNumberFreight>338078459967</WagonNumberFreight>
+    <Event><EventType>04</EventType><EventDateTime>2026-11-17T18:20:00+01:00</EventDateTime><EventLocationInformation><EventLocation><CountryCodeISO>AT</CountryCodeISO><LocationPrimaryCode>2001</LocationPrimaryCode><PrimaryLocationName>Beispielgrenze</PrimaryLocationName></EventLocation></EventLocationInformation></Event>
+    <LoadingStatus>1</LoadingStatus>
+    <ShippingLocation><CountryCodeISO>DE</CountryCodeISO><LocationPrimaryCode>1255</LocationPrimaryCode><PrimaryLocationName>Musterhafen</PrimaryLocationName></ShippingLocation>
+    <DestinationLocation><CountryCodeISO>HU</CountryCodeISO><LocationPrimaryCode>1388</LocationPrimaryCode><PrimaryLocationName>Mintaváros</PrimaryLocationName></DestinationLocation>
+    <Train><OperationalTrainNumberIdentifier><OperationalTrainNumber>45610</OperationalTrainNumber></OperationalTrainNumberIdentifier><TrainOperatingRU>9999</TrainOperatingRU><TrainDepartureDate>2026-11-17</TrainDepartureDate></Train>
+  </WagonStatusMessage>
+</WagonStatusMessages>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made up. No real wagon, train, place or company. -->
+<WagonInterchangeSubNoticeMessage xmlns="http://www.era.europa.eu/schemes/TAFTSI/2.1">
+  <MessageHeader>
+    <MessageReference><MessageType>5010</MessageType><MessageTypeVersion>2.1</MessageTypeVersion><MessageIdentifier>WagonInterchangeSubNoticeMessage</MessageIdentifier><MessageDateTime>2026-11-17T18:46:00+01:00</MessageDateTime></MessageReference>
+    <Sender>9999</Sender><Recipient>9998</Recipient>
+  </MessageHeader>
+  <WagonNumberFreight>338078459967</WagonNumberFreight>
+  <AcceptanceInterchangePoint><Location><CountryCodeISO>AT</CountryCodeISO><LocationPrimaryCode>2001</LocationPrimaryCode><PrimaryLocationName>Beispielgrenze</PrimaryLocationName></Location><AcceptanceTimeAtInterchange>2026-11-17T18:40:00+01:00</AcceptanceTimeAtInterchange></AcceptanceInterchangePoint>
+  <OperationalTrainNumber>45610</OperationalTrainNumber>
+  <TrainID><ObjectType>TR</ObjectType><Company>9999</Company><Core>-------45610</Core><Variant>00</Variant><TimetableYear>2026</TimetableYear><StartDate>2026-11-17</StartDate></TrainID>
+</WagonInterchangeSubNoticeMessage>

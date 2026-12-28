@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made up. No real wagon, train, place or company. -->
+<WagonDeliveryNoticeMessage xmlns="http://www.era.europa.eu/schemes/TAFTSI/2.1">
+  <MessageHeader>
+    <MessageReference><MessageType>5003</MessageType><MessageTypeVersion>2.1</MessageTypeVersion><MessageIdentifier>WagonDeliveryNoticeMessage</MessageIdentifier><MessageDateTime>2026-11-18T09:40:00+01:00</MessageDateTime></MessageReference>
+    <Sender>9999</Sender><Recipient>9998</Recipient>
+  </MessageHeader>
+  <WagonInformation><WagonNumberFreight>338078459967</WagonNumberFreight><LoadingStatus>1</LoadingStatus></WagonInformation>
+  <DeliveryAtDestination><Destination><CountryCodeISO>HU</CountryCodeISO><LocationPrimaryCode>1388</LocationPrimaryCode><PrimaryLocationName>Mintaváros</PrimaryLocationName></Destination><DeliveryTimeAtDestination>2026-11-18T09:30:00+01:00</DeliveryTimeAtDestination></DeliveryAtDestination>
+</WagonDeliveryNoticeMessage>

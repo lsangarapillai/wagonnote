@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made up. No real wagon, train, place or company. -->
+<WagonYardArrivalMessage xmlns="http://www.era.europa.eu/schemes/TAFTSI/2.1">
+  <MessageHeader>
+    <MessageReference><MessageType>5015</MessageType><MessageTypeVersion>2.1</MessageTypeVersion><MessageIdentifier>WagonYardArrivalMessage</MessageIdentifier><MessageDateTime>2026-11-17T18:30:00+01:00</MessageDateTime></MessageReference>
+    <Sender>9999</Sender><Recipient>9998</Recipient>
+  </MessageHeader>
+  <WagonNumberFreight>338078459967</WagonNumberFreight>
+  <YardArrival><Location><CountryCodeISO>AT</CountryCodeISO><LocationPrimaryCode>2001</LocationPrimaryCode><PrimaryLocationName>Beispielgrenze</PrimaryLocationName></Location><ArrivalTimeAtLocationActual>2026-11-17T18:20:00+01:00</ArrivalTimeAtLocationActual></YardArrival>
+</WagonYardArrivalMessage>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made up. No real wagon, train, place or company. -->
+<TrainRunningInformationMessage xmlns="http://www.era.europa.eu/schemes/TAFTSI/3.5">
+  <MessageHeader>
+    <MessageReference><MessageType>4005</MessageType><MessageTypeVersion>3.5.0</MessageTypeVersion><MessageIdentifier>run-02</MessageIdentifier><MessageDateTime>2026-11-17T15:06:00+01:00</MessageDateTime></MessageReference>
+    <Sender>7777</Sender><Recipient>9998</Recipient>
+  </MessageHeader>
+  <MessageStatus>1</MessageStatus>
+  <TrainOperationalIdentification><TransportOperationalIdentifiers><ObjectType>TR</ObjectType><Company>9999</Company><Core>-------45610</Core><Variant>00</Variant><TimetableYear>2026</TimetableYear><StartDate>2026-11-17</StartDate></TransportOperationalIdentifiers></TrainOperationalIdentification>
+  <OperationalTrainNumberIdentifier><OperationalTrainNumber>45610</OperationalTrainNumber></OperationalTrainNumberIdentifier>
+  <ResponsibleRU>9999</ResponsibleRU>
+  <TrainLocationReport>
+    <Location><CountryCodeISO>DE</CountryCodeISO><LocationPrimaryCode>3100</LocationPrimaryCode><PrimaryLocationName>Beispielstadt</PrimaryLocationName></Location>
+    <LocationDateTime>2026-11-17T15:05:00+01:00</LocationDateTime><TrainLocationStatus>02</TrainLocationStatus><BookedLocationDateTime>2026-11-17T14:58:00+01:00</BookedLocationDateTime><ReferencedLocationDateTime>2026-11-17T14:55:00+01:00</ReferencedLocationDateTime><TrainDelay><AgainstBooked>+0007</AgainstBooked></TrainDelay>
+  </TrainLocationReport>
+</TrainRunningInformationMessage>

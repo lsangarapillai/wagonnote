@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made up. No real wagon, train, place or company. -->
+<WagonStatusMessages xmlns="http://www.era.europa.eu/schemes/TAFTSI/4.0">
+  <MessageHeader>
+    <MessageReference><MessageType>5020</MessageType><MessageTypeVersion>4.0.0</MessageTypeVersion><MessageIdentifier>wrong-2</MessageIdentifier><MessageDateTime>2026-11-18T12:00:00+01:00</MessageDateTime></MessageReference>
+    <Sender>9999</Sender><Recipient>9998</Recipient>
+  </MessageHeader>
+  <WagonStatusMessage>
+    <ReportingRU>9999</ReportingRU><MessageCreationDateTime>2026-11-18T12:00:00+01:00</MessageCreationDateTime><WagonNumberFreight>338078459967</WagonNumberFreight>
+    <Event><EventType>04</EventType><EventDateTime>2026-02-31T18:20:00+01:00</EventDateTime><EventLocationInformation><EventLocation><CountryCodeISO>AT</CountryCodeISO><LocationPrimaryCode>2001</LocationPrimaryCode><PrimaryLocationName>Beispielgrenze</PrimaryLocationName></EventLocation></EventLocationInformation></Event>
+  </WagonStatusMessage>
+  <WagonStatusMessage>
+    <ReportingRU>9999</ReportingRU><MessageCreationDateTime>2026-11-18T12:00:00+01:00</MessageCreationDateTime><WagonNumberFreight>33807845996</WagonNumberFreight>
+    <Event><EventType>04</EventType><EventDateTime>2026-11-17T18:20:00+01:00</EventDateTime><EventLocationInformation><EventLocation><CountryCodeISO>AT</CountryCodeISO><LocationPrimaryCode>2001</LocationPrimaryCode><PrimaryLocationName>Beispielgrenze</PrimaryLocationName></EventLocation></EventLocationInformation></Event>
+  </WagonStatusMessage>
+  <WagonStatusMessage>
+    <ReportingRU>9999</ReportingRU><MessageCreationDateTime>2026-11-18T12:00:00+01:00</MessageCreationDateTime><WagonNumberFreight>338078459967</WagonNumberFreight>
+    <Event><EventType>04</EventType><EventDateTime>2026-11-17T18:20:00+01:00</EventDateTime><EventLocationInformation><Position><Latitude>north</Latitude><Longitude>17.65</Longitude></Position></EventLocationInformation></Event>
+  </WagonStatusMessage>
+  <WagonStatusMessage>
+    <ReportingRU>9999</ReportingRU><MessageCreationDateTime>2026-11-18T12:00:00+01:00</MessageCreationDateTime><WagonNumberFreight>338078459967</WagonNumberFreight>
+    <Event><EventType>04</EventType><EventDateTime>2026-11-17T18:20:00+01:00</EventDateTime><EventLocationInformation><EventLocation><CountryCodeISO>AT</CountryCodeISO><LocationPrimaryCode>2001</LocationPrimaryCode><PrimaryLocationName>Beispielgrenze</PrimaryLocationName></EventLocation></EventLocationInformation></Event>
+    <LoadingStatus>1</LoadingStatus>
+    <ShippingLocation><CountryCodeISO>DE</CountryCodeISO><LocationPrimaryCode>1255</LocationPrimaryCode><PrimaryLocationName>Musterhafen</PrimaryLocationName></ShippingLocation>
+    <DestinationLocation><CountryCodeISO>HU</CountryCodeISO><LocationPrimaryCode>1388</LocationPrimaryCode><PrimaryLocationName>Mintaváros</PrimaryLocationName></DestinationLocation>
+    <Train><OperationalTrainNumberIdentifier><OperationalTrainNumber>45610</OperationalTrainNumber></OperationalTrainNumberIdentifier><TrainOperatingRU>9999</TrainOperatingRU><TrainDepartureDate>2026-11-17</TrainDepartureDate></Train>
+  </WagonStatusMessage>
+</WagonStatusMessages>
