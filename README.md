@@ -77,12 +77,14 @@ One `Message` for each message in the file, with its `reports` and, under `refus
 | A time without a time zone, which the schema allows | Kept as sent. In UTC only when you give the sender's `zone` |
 | A local time that came twice, or never, when the clocks changed | Kept as sent, no UTC time |
 | An event later than the message that reports it | No event: it can only be a forecast |
+| The same as written, but one of the two times has no time zone | No event. With the sender's `zone` it can be told |
 | A message that takes back an earlier one | No event. A train list has `stands: false` |
 | A code that the schema does not have, or gives no name | No event |
 | An older notice whose time the schema calls scheduled | The event, and the time only as sent |
 | A wrong check digit, a wagon listed twice, a count that does not add up | Kept, with a note |
 | No wagon number, or a time or position that is not one | That report is refused, and the others are read |
-| A header whose type number belongs to another message | The message is refused |
+| A header whose type belongs to another message, or two train numbers that differ | The message is refused |
+| A wagon with no word about dangerous goods | `dangerousGoods: false`, which is no proof that there are none |
 | XML that declares entities of its own | The file is refused |
 
 It checks what it uses. It does not validate a message against the schema.

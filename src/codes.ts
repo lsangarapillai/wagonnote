@@ -137,6 +137,7 @@ export const OLDER_MESSAGES: Record<string, OlderMessage> = {
     place: 'Location',
     about: 'the next railway is asked to take the wagon',
     unclear: 'a request is no event, and its time is a planned one',
+    scheduled: true,
   },
   WagonInterchangeSubNoticeMessage: {
     element: 'AcceptanceInterchangePoint',

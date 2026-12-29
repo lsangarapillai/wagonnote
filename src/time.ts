@@ -7,6 +7,7 @@
 import { reason, Unreadable } from './unreadable.ts';
 
 const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
 const DAY = 86_400_000;
 const formats = new Map<string, Intl.DateTimeFormat>();
 
@@ -42,10 +43,16 @@ function ahead(zone: string, utc: number): number {
   return Date.UTC(parts.year!, parts.month! - 1, parts.day!, parts.hour!, parts.minute!) - minute;
 }
 
+/** Every moment that a local clock can stand for: none in the hour that is left out, two in the one that comes twice. */
+function moments(local: number, zone: string): { fits: number[]; near: number[] } {
+  const offsets = new Set([ahead(zone, local - DAY), ahead(zone, local + DAY)]);
+  const near = [...offsets].map((offset) => local - offset);
+  return { near, fits: near.filter((utc) => utc + ahead(zone, utc) === local) };
+}
+
 /** A local clock to UTC. Twice a year an hour is missing or comes twice, and then it is not guessed. */
 function localToUtc(local: number, zone: string): number {
-  const offsets = new Set([ahead(zone, local - DAY), ahead(zone, local + DAY)]);
-  const fits = [...offsets].map((offset) => local - offset).filter((utc) => utc + ahead(zone, utc) === local);
+  const { fits } = moments(local, zone);
   if (fits.length === 1) return fits[0]!;
   throw new Unreadable(
     fits.length === 0
@@ -59,6 +66,8 @@ interface Clock {
   local: number;
   /** Minutes ahead of UTC, when the time says so. */
   offset?: number;
+  /** The digits of the second beyond the third, which `local` cannot hold. */
+  finer: string;
 }
 
 function parseClock(value: string, field: string): Clock {
@@ -74,15 +83,19 @@ function parseClock(value: string, field: string): Clock {
     number,
   ];
   const date = new Date(Date.UTC(year, month - 1, day));
-  const realDate = date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
-  if (!realDate || hour > 23 || minute > 59 || second > 59) throw bad();
-  const milliseconds = Number((match[7] ?? '').slice(0, 3).padEnd(3, '0'));
+  const realDate = date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+  const fraction = match[7] ?? '';
+  // The schema's own type lets a day end at 24:00:00, which is 00:00:00 of the next.
+  const endOfDay = hour === 24 && minute === 0 && second === 0 && /^0*$/.test(fraction);
+  if (!realDate || (hour > 23 && !endOfDay) || minute > 59 || second > 59) throw bad();
+  const milliseconds = Number(fraction.slice(0, 3).padEnd(3, '0'));
+  const finer = fraction.slice(3).replace(/0+$/, '');
   const local = Date.UTC(year, month - 1, day, hour, minute, second, milliseconds);
-  if (match[8]) return { local, offset: 0 };
-  if (!match[9]) return { local };
+  if (match[8]) return { local, finer, offset: 0 };
+  if (!match[9]) return { local, finer };
   const offset = Number(match[10]) * 60 + Number(match[11]);
   if (Number(match[11]) > 59 || offset > 14 * 60) throw bad();
-  return { local, offset: match[9] === '-' ? -offset : offset };
+  return { local, finer, offset: match[9] === '-' ? -offset : offset };
 }
 
 export type Moment = { utc: number } | { utc: null; why: string };
@@ -103,21 +116,38 @@ export function toUtc(value: string, field: string, zone: string | undefined): M
 
 export const isoSeconds = (utc: number): string => new Date(utc).toISOString().replace(/\.\d{3}Z$/, 'Z');
 
+/** The first and the last moment that a time can stand for. Zones reach from 14 hours behind UTC to 14 ahead. */
+function span({ local, offset }: Clock, zone: string | undefined): [first: number, last: number] {
+  if (offset !== undefined) return [local - offset * MINUTE, local - offset * MINUTE];
+  if (zone === undefined) return [local - 14 * HOUR, local + 14 * HOUR];
+  const minute = Math.floor(local / MINUTE) * MINUTE;
+  const { fits, near } = moments(minute, zone);
+  const all = (fits.length > 0 ? fits : near).map((utc) => utc + (local - minute));
+  return [Math.min(...all), Math.max(...all)];
+}
+
 /**
- * Whether an event lies after the message that reports it. Two times without a zone, from one
- * sender, are compared as they stand.
+ * Whether an event lies after the message that reports it, as far as the two times settle it.
+ * Two times without a zone, from one sender, are compared as they stand. Where the two do not
+ * settle it, the answer is "perhaps" when the event is the later one as written, and else "not settled".
  */
 export function isAfterMessage(
   event: string,
   field: string,
   message: string | undefined,
   zone: string | undefined,
-): boolean {
-  if (message === undefined) return false;
+): 'yes' | 'perhaps' | 'not settled' | 'no' {
+  if (message === undefined) return 'no';
   const a = parseClock(event, field);
   const b = parseClock(message, 'the time of the message');
-  if (a.offset === undefined && b.offset === undefined) return a.local > b.local;
-  const x = toUtc(event, field, zone);
-  const y = toUtc(message, 'the time of the message', zone);
-  return x.utc !== null && y.utc !== null && x.utc > y.utc;
+  const later = (x: number, y: number) => x > y || (x === y && a.finer > b.finer);
+  if (a.offset === undefined && b.offset === undefined) {
+    if (!later(a.local, b.local)) return 'no';
+    if (zone === undefined) return 'yes';
+  }
+  const [firstEvent, lastEvent] = span(a, zone);
+  const [firstMessage, lastMessage] = span(b, zone);
+  if (later(firstEvent, lastMessage)) return 'yes';
+  if (!later(lastEvent, firstMessage)) return 'no';
+  return later(a.local, b.local) ? 'perhaps' : 'not settled';
 }

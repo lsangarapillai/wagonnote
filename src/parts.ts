@@ -4,10 +4,11 @@
 // The parts that the messages share.
 
 import { MESSAGE_STATUSES, type Code } from './codes.ts';
+import { isAfterMessage } from './time.ts';
 import type { EventReport, Options, Place, Status, Train, TrainId, Wagon } from './types.ts';
 import { Unreadable } from './unreadable.ts';
 import { hasValidCheckDigit } from './vehicle-number.ts';
-import { child, find, requiredText, textOf, type Element } from './xml.ts';
+import { child, ownChildren, requiredText, textOf, type Element } from './xml.ts';
 
 /** What every report of a message needs from around it. */
 export interface Context {
@@ -84,8 +85,12 @@ export function readStatus(message: Element): Status {
   return MESSAGE_STATUSES[value]!;
 }
 
+const AMOUNT_OF_DANGEROUS_GOODS = /^(WeightOfDangerousGoods|DangerousGoods(Weight|Volume\w*))$/;
+/** Whether it describes dangerous goods, or gives a weight or a volume of them. The schema has each without the other. */
 export const hasDangerousGoods = (element: Element): boolean =>
-  find(element, (e) => e.name === 'DangerousGoodsIndication').length > 0;
+  element.name === 'DangerousGoodsIndication' ||
+  (AMOUNT_OF_DANGEROUS_GOODS.test(element.name) && Number(element.text) > 0) ||
+  ownChildren(element).some(hasDangerousGoods);
 
 export const NOTES = {
   checkDigit: 'the check digit of the wagon number is wrong',
@@ -94,8 +99,25 @@ export const NOTES = {
   modification: 'it changes an earlier message, and does not say which',
   noPlace: 'the message names no place',
 } as const;
-export const FORECAST = 'the time is later than the message itself, so it can only be a forecast';
+const FORECAST = 'the time is later than the message itself, so it can only be a forecast';
+const PERHAPS_FORECAST =
+  'as written, the time is later than the message itself, so it may be a forecast. A missing time zone or a change of the clocks leaves it open';
+const NOT_SETTLED =
+  'only one of the two times, of the event and of the message, has a time zone. So nobody can tell for sure that the event is not a forecast';
 export const DELETION = 'the message takes back an earlier one';
+
+/** Whether the time of an event speaks against its having happened, and what to note when that cannot be told. */
+export function forecast(
+  time: string,
+  field: string,
+  message: string | undefined,
+  zone: string | undefined,
+): { against?: string; note?: string } {
+  const after = isAfterMessage(time, field, message, zone);
+  if (after === 'yes') return { against: FORECAST };
+  if (after === 'perhaps') return { against: PERHAPS_FORECAST };
+  return after === 'not settled' ? { note: NOT_SETTLED } : {};
+}
 
 export const withoutStartDate = (train: Train | undefined): boolean =>
   train !== undefined && !train.ids.some((id) => id.startDate !== undefined);

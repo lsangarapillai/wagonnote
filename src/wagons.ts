@@ -5,7 +5,7 @@
 
 import { LOADING_STATUSES, OLDER_MESSAGES, WAGON_EVENTS } from './codes.ts';
 import {
-  FORECAST,
+  forecast,
   hasDangerousGoods,
   nameEvent,
   NOTES,
@@ -17,7 +17,7 @@ import {
   withoutStartDate,
   type Context,
 } from './parts.ts';
-import { isAfterMessage, isoSeconds, toUtc } from './time.ts';
+import { isoSeconds, toUtc } from './time.ts';
 import type { EventReport, Place, Train } from './types.ts';
 import { Unreadable } from './unreadable.ts';
 import { asPlain, child, childrenOf, requiredText, textOf, type Element } from './xml.ts';
@@ -28,7 +28,7 @@ function readLoading(parent: Element | undefined): string | undefined {
 }
 
 const isDegrees = (value: string, most: number): boolean =>
-  /^[+-]?\d+(\.\d+)?$/.test(value) && Math.abs(Number(value)) <= most;
+  /^[+-]?(\d+\.?\d*|\.\d+)$/.test(value) && Math.abs(Number(value)) <= most;
 
 function readEventPlace(event: Element | undefined): Place | undefined {
   const information = child(event, 'EventLocationInformation');
@@ -56,11 +56,9 @@ export function readWagonStatus(report: Element, id: string, context: Context): 
   const place = readEventPlace(element);
   const known = Object.hasOwn(WAGON_EVENTS, code) ? WAGON_EVENTS[code] : undefined;
 
-  const against = isAfterMessage(time, 'EventDateTime', created, zone)
-    ? FORECAST
-    : code === '60' && place?.latitude === undefined
-      ? 'the message holds no coordinates'
-      : undefined;
+  const order = forecast(time, 'EventDateTime', created, zone);
+  const against =
+    order.against ?? (code === '60' && place?.latitude === undefined ? 'the message holds no coordinates' : undefined);
 
   const trainElement = child(report, 'Train');
   const train =
@@ -76,6 +74,7 @@ export function readWagonStatus(report: Element, id: string, context: Context): 
 
   const notes: string[] = [];
   if (moment.utc === null) notes.push(moment.why);
+  if (order.note) notes.push(order.note);
   if (!wagon.valid) notes.push(NOTES.checkDigit);
   // An irregularity, and its end, may come without a place.
   if (!place && code !== '06' && code !== '16')
@@ -117,13 +116,15 @@ export function readOlderWagonMessage(message: Element, id: string, context: Con
   const wagon = readWagon(information ?? message);
   const place = readPlace(child(point, known.place));
   const moment = toUtc(time, known.time, zone);
-  const forecast = isAfterMessage(time, known.time, context.created, zone);
 
   const number = textOf(message, 'OperationalTrainNumber');
   const train = number === undefined ? undefined : { number, ids: readTrainIds(childrenOf(message, 'TrainID')) };
 
+  const order = forecast(time, known.time, context.created, zone);
+
   const notes: string[] = [];
   if (moment.utc === null) notes.push(moment.why);
+  if (order.note) notes.push(order.note);
   if (known.scheduled) {
     notes.push(
       'the older schema describes this time as the scheduled one, so it is kept as sent and not given as the moment of the event',
@@ -135,7 +136,7 @@ export function readOlderWagonMessage(message: Element, id: string, context: Con
   if (child(message, 'Customers')) notes.push('it names a customer, perhaps with contact details');
   if (withoutStartDate(train)) notes.push(NOTES.noStartDate);
 
-  const unclear = known.unclear ?? (forecast ? FORECAST : undefined);
+  const unclear = known.unclear ?? order.against;
   const named = known.code !== undefined && unclear === undefined;
   if (named)
     notes.push(

@@ -6,7 +6,7 @@
 import { TRAIN_EVENTS } from './codes.ts';
 import {
   DELETION,
-  FORECAST,
+  forecast,
   hasDangerousGoods,
   nameEvent,
   NOTES,
@@ -19,7 +19,7 @@ import {
   withoutStartDate,
   type Context,
 } from './parts.ts';
-import { isAfterMessage, isoSeconds, toUtc } from './time.ts';
+import { isoSeconds, toUtc } from './time.ts';
 import type { CompositionReport, EventReport, Train } from './types.ts';
 import { Unreadable } from './unreadable.ts';
 import { asPlain, child, childrenOf, requiredText, textOf, type Element } from './xml.ts';
@@ -45,20 +45,14 @@ export function readTrainRunning(message: Element, id: string, context: Context)
     ids: readTrainIds(childrenOf(child(message, 'TrainOperationalIdentification'), 'TransportOperationalIdentifiers')),
     operator: textOf(message, 'ResponsibleRU'),
   });
-  const against =
-    status === 'deletion'
-      ? DELETION
-      : isAfterMessage(time, 'LocationDateTime', context.created, zone)
-        ? FORECAST
-        : undefined;
+  const order = forecast(time, 'LocationDateTime', context.created, zone);
+  const against = status === 'deletion' ? DELETION : order.against;
 
   const notes: string[] = [];
   if (moment.utc === null) notes.push(moment.why);
+  if (order.note) notes.push(order.note);
   if (status === 'modification') notes.push(NOTES.modification);
   if (withoutStartDate(train)) notes.push(NOTES.noStartDate);
-  if (booked !== undefined && version === '3.5') {
-    notes.push('in version 3.5 the booked time is the last replanned one, and in 4.0 the one in the path contract');
-  }
   if (known?.name && /^(2|3\.[0-3])/.test(version)) {
     notes.push(
       `the schema of version ${version} lists the code with no name. The name is from 3.4, the first that has them`,
@@ -107,13 +101,19 @@ export function readComposition(message: Element, section: Element, id: string, 
 
   const wagons = childrenOf(section, 'WagonData').map((data) => {
     const position = requiredText(data, 'WagonTrainPosition');
-    if (!/^\d{1,3}$/.test(position) || Number(position) === 0) {
+    if (!/^\+?0*[1-9]\d{0,2}$/.test(position)) {
       throw new Unreadable(`WagonTrainPosition ${position.slice(0, 20)} is not a place from 1 to 999`);
     }
     return { ...readWagon(data), position: Number(position), dangerousGoods: hasDangerousGoods(data) };
   });
+  // Versions 2.1 to 2.3 ask for the number twice. Nobody can tell which of two is wrong, so neither is believed.
+  const number = readTrainNumber(message);
+  const again = textOf(message, 'OperationalTrainNumber');
+  if (again !== undefined && again !== number) {
+    throw new Unreadable(`the message gives two train numbers, ${number.slice(0, 20)} and ${again.slice(0, 20)}`);
+  }
   const train = {
-    number: readTrainNumber(message),
+    number,
     ids: readTrainIds(childrenOf(message, 'TransportOperationalIdentifiers')),
   };
 
@@ -136,6 +136,13 @@ export function readComposition(message: Element, section: Element, id: string, 
   if (status === 'modification') notes.push(NOTES.modification);
   if (status === 'deletion') notes.push(DELETION);
   if (hasDangerousGoods(section)) notes.push(NOTES.dangerousGoods);
+  const allowed = textOf(running, 'DangerousGoodsIndicator');
+  if ((allowed === '0' || allowed === 'false') && hasDangerousGoods(section)) {
+    notes.push('it does not add up: the train is marked as one without dangerous goods');
+  }
+  if ((allowed === '1' || allowed === 'true') && !hasDangerousGoods(section)) {
+    notes.push('the train is marked for dangerous goods, and no wagon is listed with any');
+  }
   if (withoutStartDate(train)) notes.push(NOTES.noStartDate);
 
   return {
@@ -154,7 +161,7 @@ export function readComposition(message: Element, section: Element, id: string, 
       bookedTo: textOf(end, 'BookedLocationDateTime'),
       railway: requiredText(responsible, 'ResponsibleRU'),
       trackOperator: requiredText(responsible, 'ResponsibleIM'),
-      dangerousGoods: textOf(running, 'DangerousGoodsIndicator'),
+      dangerousGoods: allowed,
       all: asPlain(section),
     }),
     notes,

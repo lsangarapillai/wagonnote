@@ -7,11 +7,23 @@ import { readComposition, readTrainRunning } from './trains.ts';
 import type { AnyReport, Message, Options } from './types.ts';
 import { reason } from './unreadable.ts';
 import { readOlderWagonMessage, readWagonStatus } from './wagons.ts';
-import { child, childrenOf, find, parseXml, requiredText, textOf, type Element } from './xml.ts';
+import {
+  child,
+  childrenOf,
+  EARLIER_NAMESPACE,
+  find,
+  isRail,
+  NAMESPACE,
+  parseXml,
+  requiredText,
+  textOf,
+  type Element,
+} from './xml.ts';
 
-const NAMESPACE = /^http:\/\/www\.era\.europa\.eu\/schemes\/TAFTSI\/(\d+\.\d+)$/;
-/** The railways' own address for these messages, from before the agency's. It names no version. */
-const EARLIER_NAMESPACE = 'http://taf-jsg.info/schemes';
+const isKnown = (e: Element): boolean => Object.hasOwn(MESSAGES, e.name);
+/** One that is read, or another rail message. Each has a header, and an envelope is known by the messages in it. */
+const isMessage = (e: Element): boolean =>
+  isKnown(e) || (isRail(e) && childrenOf(e, 'MessageHeader').length > 0 && find(e, isKnown).length === 0);
 
 /**
  * Every rail message in the text of an XML file, also inside an envelope. A bad message or
@@ -24,7 +36,7 @@ export function readMessages(xml: string, options: Options = {}): Message[] {
   } catch (e) {
     return [unread('refused', 'unknown', null, reason(e))];
   }
-  const found = find(root, (e) => Object.hasOwn(MESSAGES, e.name) || NAMESPACE.test(e.space));
+  const found = find(root, isMessage);
   if (found.length === 0) {
     return [
       unread('not supported', root.name.slice(0, 80), null, 'this is not a message of the EU rail telematics rules'),
@@ -94,7 +106,7 @@ function readMessage(element: Element, options: Options): Message {
 
     // Nobody can tell which of the two is wrong, so neither is believed.
     const type = textOf(reference, 'MessageType');
-    if (type !== undefined && /^\d{4}$/.test(type) && type !== known.type) {
+    if (type !== undefined && /^(\d{4}|SF\d\d)$/.test(type) && type !== known.type) {
       return unread('refused', name, version, `the header calls it type ${type}, and a ${name} is type ${known.type}`);
     }
 

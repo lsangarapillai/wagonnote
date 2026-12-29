@@ -22,12 +22,17 @@ export interface Element {
  */
 export type Plain = string | { [name: string]: Plain | Plain[] };
 
+/** The EU rail agency's address of the schema, with its version. */
+export const NAMESPACE = /^http:\/\/www\.era\.europa\.eu\/schemes\/TAFTSI\/(\d+\.\d+)$/;
+/** The railways' own address for these messages, from before the agency's. It names no version. */
+export const EARLIER_NAMESPACE = 'http://taf-jsg.info/schemes';
+
 const MAX_CHARACTERS = 50_000_000;
 const MAX_DEPTH = 60;
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 
 function unescape(text: string): string {
-  return text.replace(/&(#x[0-9a-f]{1,6}|#\d{1,7}|[a-z]+);/gi, (whole, entity: string) => {
+  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, entity: string) => {
     if (entity[0] !== '#') return Object.hasOwn(ENTITIES, entity) ? ENTITIES[entity]! : whole;
     const hex = entity[1] === 'x' || entity[1] === 'X';
     const code = hex ? parseInt(entity.slice(2), 16) : Number(entity.slice(1));
@@ -132,8 +137,16 @@ export function find(from: Element, wanted: (e: Element) => boolean): Element[] 
   return wanted(from) ? [from] : from.children.flatMap((child) => find(child, wanted));
 }
 
+/** Real messages leave the namespace out in some elements, or name another version there. */
+export const isRail = (e: Element): boolean =>
+  e.space === '' || e.space === EARLIER_NAMESPACE || NAMESPACE.test(e.space);
+
+/** The children that belong to the message. What stands in it under another namespace is somebody else's. */
+export const ownChildren = (parent: Element): Element[] =>
+  parent.children.filter((child) => child.space === parent.space || (isRail(child) && isRail(parent)));
+
 export function childrenOf(parent: Element | undefined, name: string): Element[] {
-  return parent?.children.filter((child) => child.name === name) ?? [];
+  return parent ? ownChildren(parent).filter((child) => child.name === name) : [];
 }
 
 /** The one child of that name. Where the schema has one and the message two, none is picked. */

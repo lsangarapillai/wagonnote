@@ -65,4 +65,3 @@ Before version 3.4 the schema listed the train codes without names. The names of
 - The version is taken from the schema's address in the message. Where there is none, or the railways' earlier address (`taf-jsg.info`), the header decides.
 - A release of the older schemas and the address inside do not always agree. The one released as 3.4.0 calls itself 3.3, and 2.5.0 calls itself 2.4.
 - The interchange notice, received and refused messages are not in the schemas from 3.0 on. Published examples carry them labelled 3.4 all the same, so they are read as in 2.5, with a note.
-- `BookedLocationDateTime` is the last replanned time in 3.5, and the time in the path contract in 4.0.

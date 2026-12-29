@@ -88,7 +88,11 @@ export interface CompositionReport extends Report {
   kind: 'train composition';
   train: Train;
   /** In the sender's order. Position 1 is the first behind the front of the train. */
-  wagons: (Wagon & { position: number; dangerousGoods: boolean })[];
+  wagons: (Wagon & {
+    position: number;
+    /** True when the message describes some on this wagon or gives an amount. False says only that it does not. */
+    dangerousGoods: boolean;
+  })[];
   /** False when the message takes back an earlier list. */
   stands: boolean;
   sent: {

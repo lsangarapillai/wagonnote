@@ -247,7 +247,7 @@ test('the older messages: the event of today, or none', () => {
     ['WagonYardDepartureMessage', 'Wagon Departure', '03', null, 'AT02001'],
     ['WagonArrivalNoticeMessage', 'Wagon Reached Destination', '05', '2026-11-18T05:45:00Z', 'HU01388'],
     ['WagonDeliveryNoticeMessage', 'Wagon Delivered', '15', '2026-11-18T08:30:00Z', 'HU01388'],
-    ['WagonInterchangeNoticeMessage', undefined, undefined, '2026-11-17T17:40:00Z', 'AT02001'],
+    ['WagonInterchangeNoticeMessage', undefined, undefined, null, 'AT02001'],
     ['WagonInterchangeSubNoticeMessage', 'Wagon Handed Over', '14', '2026-11-17T17:40:00Z', 'AT02001'],
     ['WagonReceivedAtInterchangeMessage', 'Wagon Taken Over', '24', '2026-11-17T17:55:00Z', 'AT02001'],
     ['WagonRefusedAtInterchangeMessage', undefined, undefined, '2026-11-17T17:55:00Z', 'AT02001'],
@@ -289,7 +289,6 @@ test('a version that is not read is not supported, and never read as another', (
     assert.deepEqual([m.result, m.version], ['read', name.slice(-3)]);
     assert.match(notes(m), /The version in force is 4.0/);
   }
-  assert.match(notes(events(sample('train-running-3.5'))[0]), /last replanned one/);
   for (const xml of [ALL, PASS, LIST]) {
     for (const version of ['5.0', '4.1', '3.6', '2.0']) {
       const m = only(xml.replace('TAFTSI/4.0', `TAFTSI/${version}`));
@@ -373,4 +372,151 @@ test('every message that is said to be read has a sample, and every sample is re
     if (!file.startsWith('wrong-')) assert.deepEqual([m.result, m.refused], ['read', []], file);
   }
   assert.deepEqual([...seen].sort(), Object.keys(MESSAGES).sort());
+});
+
+/** The same text with one part changed, which has to be there. */
+function change(xml: string, from: string | RegExp, to: string): string {
+  const out = xml.replace(from, to);
+  assert.notEqual(out, xml);
+  return out;
+}
+
+test('dangerous goods are seen by their weight or volume too, and an amount of 0 is none', () => {
+  const list = older('train-composition-2.1');
+  const carries = (inside: string) => {
+    const xml = change(list, /<DangerousGoodsIndication>[^]*?<\/DangerousGoodsIndication>/, inside);
+    const [first] = lists(xml);
+    return [first!.wagons.map((w) => w.dangerousGoods), /dangerous goods/.test(notes(first))];
+  };
+  const weight = (kilos: string) => `<WeightOfDangerousGoods>${kilos}</WeightOfDangerousGoods>`;
+  const none = [[false, false, false], false];
+  assert.deepEqual(carries(weight('40000')), [[false, true, false], true]);
+  assert.deepEqual(carries(weight('0.5')), [[false, true, false], true]);
+  assert.deepEqual(carries(weight('0')), none);
+  assert.deepEqual(carries(''), none);
+});
+
+test('a train marked for dangerous goods, or as one without, is held against its wagons', () => {
+  const marked = (value: string) =>
+    LIST.replace(/<DangerousGoodsIndicator>\w+</g, `<DangerousGoodsIndicator>${value}<`);
+  assert.match(marked('0'), /DangerousGoodsIndicator>0</);
+  const both = (xml: string) => lists(xml).map((r) => [r.wagons.some((w) => w.dangerousGoods), notes(r)] as const);
+  for (const [some, said] of both(marked('0'))) assert.equal(/without dangerous goods/.test(said), some);
+  for (const [some, said] of both(marked('true'))) assert.equal(/no wagon is listed with any/.test(said), !some);
+});
+
+test('with one time zone missing, an event that is later as written does not count', () => {
+  const sent = (time: string, options?: Options) =>
+    events(change(PASS, '2026-11-17T15:06:00+01:00', time), options)[0]!;
+  // The train passed at 14:05 UTC. A clock without a zone is up to 14 hours off UTC.
+  assert.match(sent('2026-11-15T15:06:00').why!, /can only be a forecast/);
+  assert.match(sent('2026-11-17T00:04:59').why!, /can only be a forecast/);
+  assert.match(sent('2026-11-17T00:05:00').why!, /may be a forecast/);
+  assert.match(sent('2026-11-17T15:04:59').why!, /may be a forecast/);
+  // Not later as written, so it counts, with a note until even the farthest zone would do.
+  for (const [time, noted] of [
+    ['2026-11-17T15:05:00', true],
+    ['2026-11-18T04:04:59', true],
+    ['2026-11-18T04:05:00', false],
+  ] as const) {
+    const r = sent(time);
+    assert.deepEqual([r.event!.code, /only one of the two times/.test(notes(r))], ['05', noted], time);
+  }
+  assert.equal(sent('2026-11-17T15:06:00', { zone: 'Europe/Vienna' }).event!.code, '05');
+  assert.match(sent('2026-11-17T15:04:00', { zone: 'Europe/Vienna' }).why!, /can only be a forecast/);
+  const far = change(ALL, '<EventDateTime>2026-11-17T18:20:00+01:00<', '<EventDateTime>2026-12-17T18:20:00<');
+  assert.match(events(far)[4]!.why!, /can only be a forecast/);
+});
+
+test('in the hour that comes twice, the order of two times is not guessed', () => {
+  const at = (event: string, sent: string, zone?: string) =>
+    events(
+      change(
+        change(PASS, '2026-11-17T15:06:00+01:00', sent),
+        '<LocationDateTime>2026-11-17T15:05:00+01:00',
+        `<LocationDateTime>${event}`,
+      ),
+      zone === undefined ? {} : { zone },
+    )[0]!;
+  const vienna = 'Europe/Vienna';
+  assert.match(at('2026-10-25T02:55:00', '2026-10-25T02:05:00', vienna).why!, /may be a forecast/);
+  assert.equal(at('2026-10-25T02:05:00', '2026-10-25T02:55:00', vienna).event!.code, '05');
+  assert.match(at('2026-10-25T04:00:00', '2026-10-25T02:55:00', vienna).why!, /can only be a forecast/);
+  assert.match(at('2026-10-25T02:55:00', '2026-10-25T02:05:00').why!, /can only be a forecast/);
+});
+
+test('times are compared to the last digit, and a day may end at 24:00:00', () => {
+  const at = (time: string) => only(change(PASS, '2026-11-17T15:05:00+01:00', time));
+  const report = (time: string) => at(time).reports[0] as EventReport;
+  assert.equal(report('2026-11-17T15:06:00.0000+01:00').event!.code, '05');
+  assert.equal(report('2026-11-17T15:06:00.000001+01:00').event, null);
+  assert.equal(report('2026-11-16T24:00:00+01:00').time, '2026-11-16T23:00:00Z');
+  assert.equal(report('2026-10-31T24:00:00.0Z').time, '2026-11-01T00:00:00Z');
+  for (const wrong of ['2026-11-16T24:00:01+01:00', '2026-11-16T24:01:00+01:00', '2026-11-16T25:00:00+01:00']) {
+    assert.match(at(wrong).why!, /is not a time/);
+  }
+});
+
+test('numbers are read in every spelling that the schema allows', () => {
+  const position = (value: string) => only(change(LIST, '<WagonTrainPosition>1<', `<WagonTrainPosition>${value}<`));
+  for (const value of ['0001', '+1', '01']) {
+    const m = position(value);
+    assert.deepEqual([m.refused, (m.reports[0] as CompositionReport).wagons[0]!.position], [[], 1], value);
+  }
+  for (const value of ['0', '000', '1000', '-1', '1.5']) assert.equal(position(value).refused.length, 1, value);
+  const longitude = (value: string) => only(change(ALL, '<Longitude>17.6504<', `<Longitude>${value}<`));
+  for (const value of ['-.5', '17.', '+17.65']) assert.deepEqual(longitude(value).refused, [], value);
+  for (const value of ['.', '-', '180.1', '1e2']) assert.equal(longitude(value).refused.length, 1, value);
+  assert.equal(events(change(PASS, 'Status>05<', 'Status>0&#00000053;<'))[0]!.event!.code, '05');
+  assert.equal(events(change(PASS, 'Status>05<', 'Status>0&#x0000035;<'))[0]!.event!.code, '05');
+});
+
+test('two train numbers that differ are neither believed', () => {
+  const m = only(change(older('train-composition-2.1'), /^( *<OperationalTrainNumber>)45610</m, '$199999<'));
+  assert.equal(m.result, 'refused');
+  assert.match(m.why!, /two train numbers, 45610 and 99999|two train numbers, 99999 and 45610/);
+});
+
+test('an envelope in the namespace of the messages hides none of them', () => {
+  const body = PASS.replace(/^<\?xml.*?\?>/, '');
+  const wrap = (inside: string) =>
+    readMessages(`<Envelope xmlns="http://www.era.europa.eu/schemes/TAFTSI/4.0">${inside}</Envelope>`);
+  assert.deepEqual(
+    wrap(body + body).map((m) => m.result),
+    ['read', 'read'],
+  );
+  const other = '<PathRequestMessage><MessageHeader/></PathRequestMessage>';
+  assert.deepEqual(
+    wrap(other + body).map((m) => [m.name, m.result]),
+    [
+      ['PathRequestMessage', 'not supported'],
+      ['TrainRunningInformationMessage', 'read'],
+    ],
+  );
+  const bare = readMessages('<TrainRunningForecastMessage><MessageHeader/></TrainRunningForecastMessage>');
+  assert.deepEqual(
+    bare.map((m) => [m.name, m.why]),
+    [['TrainRunningForecastMessage', 'this message is not read yet']],
+  );
+  assert.deepEqual(
+    wrap('').map((m) => m.result),
+    ['not supported'],
+  );
+});
+
+test("a field in somebody else's namespace is not the message's own, and is kept as sent", () => {
+  const foreign = change(PASS, '<TrainLocationStatus>', '<TrainLocationStatus xmlns="urn:example">');
+  assert.match(only(foreign).why!, /TrainLocationStatus is missing/);
+  const extra = change(
+    PASS,
+    '<TrainLocationStatus>',
+    '<x:TrainLocationStatus xmlns:x="urn:example">03</x:TrainLocationStatus><TrainLocationStatus>',
+  );
+  const r = events(extra)[0]!;
+  assert.equal(r.event!.code, '05');
+  assert.match(JSON.stringify(r.sent.all), /"03"/);
+});
+
+test('a header with a type of the driver advice family is refused', () => {
+  assert.equal(only(change(PASS, '<MessageType>4005<', '<MessageType>SF01<')).result, 'refused');
 });
